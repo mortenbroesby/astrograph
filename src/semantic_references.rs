@@ -11,7 +11,7 @@ pub(crate) const LIMITS: &[&str] = &[
     "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
     "Direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no default/namespace imports, CommonJS or external package resolution",
     "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
-    "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+    "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared 16 million AST visits and hierarchy import and candidate budgets",
     "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage",
 ];
 
@@ -98,6 +98,12 @@ fn bound(mut value: Value, budget: usize, mcp: bool, js_ts: bool) -> Value {
     if render(&value).to_string().len() <= budget {
         return render(&value);
     }
+    if js_ts {
+        call_hierarchy::coverage::omit_examples(&mut value);
+        if render(&value).to_string().len() <= budget {
+            return render(&value);
+        }
+    }
     let rows = std::mem::take(
         value["references"]
             .as_array_mut()
@@ -116,12 +122,20 @@ fn bound(mut value: Value, budget: usize, mcp: bool, js_ts: bool) -> Value {
     // When the selected declaration or metadata cannot fit, keep the explicit
     // partial result. Do not retain coordinates with a shortened excerpt.
     if render(&value).to_string().len() > budget {
+        let scan_reason = value["coverage_reason"].take();
+        let omitted = value["diagnostic_paths_omitted"] == true;
         value = json!({"status":"resolved", "coverage":"partial", "references":[],
             "reference_count":0, "references_omitted":true, "budget_truncated":true,
             "reason":"reference evidence exceeds result budget; retry with a larger max_result_bytes"});
         if js_ts {
-            value["reason"] = json!("result budget exceeded");
-            value["next_step"] = json!(BUDGET_GUIDANCE);
+            value["reason"] = scan_reason;
+            value["next_step"] = json!("Raise max_result_bytes or inspect search --include");
+            if crate::response::rendered_len(&value, mcp) > budget {
+                value["next_step"] = json!("search --include");
+            }
+            if omitted {
+                call_hierarchy::coverage::mark_compact_omission(&mut value, budget, mcp);
+            }
         }
     }
     let mut prefix = Vec::new();

@@ -100,7 +100,7 @@ fn lookup_with_visit_allowance(
         paths,
         files: BTreeMap::new(),
         unavailable: BTreeSet::new(),
-        budget: ScanBudget::new(),
+        budget: ScanBudget::public(),
         bytes: 0,
     };
     if unlimited {
@@ -176,7 +176,14 @@ fn lookup_with_visit_allowance(
         value = empty(depth);
         partial(&mut value, "source changed during impact lookup; retry");
     }
-    value["skipped_non_utf8_paths"] = json!(unrepresentable);
+    if unrepresentable > 0 {
+        value["skipped_non_utf8_paths"] = json!(unrepresentable);
+    }
+    let (skipped, skipped_omitted) = coverage::paths(query.unavailable.iter());
+    let (unresolved, unresolved_omitted) = coverage::unresolved(&query.files);
+    value["skipped_files"] = json!(skipped);
+    value["unresolved_import_files"] = json!(unresolved);
+    value["diagnostic_paths_omitted"] = json!(skipped_omitted || unresolved_omitted);
     Ok(bound_impact(value, bytes, mcp, unlimited))
 }
 
@@ -590,7 +597,7 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
     let visits = if unlimited {
         "unlimited AST visits"
     } else {
-        "4 million AST visits"
+        "16 million AST visits"
     };
     value["limits"] = json!([
         "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no runtime execution proof",
@@ -618,6 +625,10 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
     if value["coverage"] == "partial" {
         value["next_step"] = json!("Use search --include and inspect bindings.");
         // Shorter guidance can fit without omitting any evidence.
+        if crate::response::rendered_len(&value, mcp) <= budget {
+            return render(&value);
+        }
+        coverage::omit_examples(&mut value);
         if crate::response::rendered_len(&value, mcp) <= budget {
             return render(&value);
         }
@@ -662,6 +673,9 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
             {
                 compact["reason"] = json!(cause);
             }
+        }
+        if value["diagnostic_paths_omitted"] == true {
+            coverage::mark_compact_omission(&mut compact, budget, mcp);
         }
         return render(&compact);
     }

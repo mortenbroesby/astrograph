@@ -29,6 +29,7 @@ fn add_scan_coverage(value: &mut Value, budget: &ScanBudget, unrepresentable_pat
     if let Some(reason) = budget.stopped {
         value["coverage"] = json!("partial");
         value["coverage_reason"] = json!(reason);
+        value["next_step"] = json!(crate::semantic_references::PARTIAL_GUIDANCE);
     }
     if unrepresentable_paths > 0 {
         value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
@@ -42,11 +43,8 @@ pub(super) fn references(
     budget: &ScanBudget,
 ) -> Result<Value, String> {
     let files = &scan.files;
-    let unresolved_import_files: Vec<_> = files
-        .iter()
-        .filter(|(_, file)| file.unresolved_imports > 0)
-        .map(|(path, _)| path)
-        .collect();
+    let (unresolved_import_files, unresolved_omitted) = coverage::unresolved(files);
+    let (skipped_files, skipped_omitted) = coverage::paths(scan.skipped.iter());
     let mut rows = Vec::new();
     let mut bytes = 0;
     let mut truncated = false;
@@ -100,7 +98,8 @@ pub(super) fn references(
         || budget.stopped.is_some()
         || !scan.skipped.is_empty()
         || scan.unrepresentable_paths > 0
-        || !unresolved_import_files.is_empty();
+        || !unresolved_import_files.is_empty()
+        || unresolved_omitted;
     Ok(json!({
         "status": "resolved", "symbol": resolved.symbol(),
         "source": resolved.endpoint(),
@@ -109,7 +108,8 @@ pub(super) fn references(
         "coverage_reason": budget.stopped,
         "references_omitted": truncated,
         "unresolved_import_files": unresolved_import_files,
-        "skipped_files": scan.skipped, "skipped_non_utf8_paths": scan.unrepresentable_paths,
+        "skipped_files": skipped_files, "skipped_non_utf8_paths": scan.unrepresentable_paths,
+        "diagnostic_paths_omitted": skipped_omitted || unresolved_omitted,
         "limits": crate::semantic_references::LIMITS,
     }))
 }
@@ -306,14 +306,38 @@ pub(super) fn callers(
     let callers: Vec<_> = callers.into_values().collect();
     let mut symbol = resolved.symbol();
     symbol["line"] = resolved.endpoint()["start_line"].clone();
+    let (skipped_files, skipped_omitted) = coverage::paths(scan.skipped.iter());
     let mut value = json!({
         "symbol": symbol, "repo": resolved.request.repo, "direction": "callers",
         "depth": 1, "depth_reached": 1, "caller_count": callers.len(),
         "direct_caller_count": callers.len(), "callers": callers,
         "call_lines_basis": "resolved_binding", "coverage": "supported_subset",
-        "limits": LIMITS, "skipped_files": scan.skipped
+        "limits": LIMITS, "skipped_files": skipped_files,
     });
     add_scan_coverage(&mut value, budget, scan.unrepresentable_paths);
+    let (unresolved, unresolved_omitted) = coverage::unresolved(files);
+    if !scan.skipped.is_empty()
+        || scan.unrepresentable_paths > 0
+        || !unresolved.is_empty()
+        || unresolved_omitted
+    {
+        value["coverage"] = json!("partial");
+        if budget.stopped.is_none() {
+            value["coverage_reason"] =
+                json!("some imports or files are unsupported or unavailable");
+        }
+        value["next_step"] = json!(crate::semantic_references::PARTIAL_GUIDANCE);
+    }
+    value["unresolved_import_files"] = json!(unresolved);
+    value["diagnostic_paths_omitted"] = json!(skipped_omitted || unresolved_omitted);
+    if !skipped_files.is_empty() || !unresolved.is_empty() {
+        // Size the actual callback collection before its prefix is selected.
+        value["anonymous_sites"] = json!(sites.rows);
+        value["anonymous_sites_omitted"] = json!(sites.omitted);
+        if crate::response::rendered_len(&value, true) > 1024 * 1024 {
+            coverage::omit_examples(&mut value);
+        }
+    }
     sites.add_to_hierarchy(&mut value)?;
     Ok(value)
 }

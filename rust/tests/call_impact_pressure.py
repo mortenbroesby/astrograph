@@ -12,7 +12,9 @@ TARGET = 'target.ts::target#function'
 LATE, EARLY = 'caller.ts', '0000-caller.ts'
 
 
-def check_caller(value, filename):
+def check_caller(value, filename, unlimited=False):
+    policy = 'unlimited AST visits' if unlimited else '16 million AST visits'
+    assert policy in ' '.join(value['limits']), value
     assert (value['status'], value['coverage'], value['unresolved_relationships']) == (
         'complete', 'supported_subset', 0), value
     check_route(value, filename)
@@ -35,6 +37,8 @@ def check_route(value, filename):
 
 def check_exhausted(value):
     assert (value['status'], value['coverage']) == ('incomplete', 'partial'), value
+    assert '16 million AST visits' in ' '.join(value['limits']), value
+    assert value['stopped_at'] == 'callers' and '--include' in value['next_step'], value
     check_route(value, LATE)
     assert 'AST visit budget' in value['reason'], value
 
@@ -90,8 +94,8 @@ def run(binary, root):
             path.write_text(data + 'function local() {}\nfunction uses() { local(); }\n')
         check_exhausted(cli())
         check_exhausted(mcp())
-        check_caller(cli('--unlimited-ast-visits'), LATE)
-        check_caller(mcp(unlimited_ast_visits=True), LATE)
+        check_caller(cli('--unlimited-ast-visits'), LATE, unlimited=True)
+        check_caller(mcp(unlimited_ast_visits=True), LATE, unlimited=True)
         check_exhausted(mcp())
         check_exhausted(mcp(unlimited_ast_visits=False))
         print('CLI and MCP exhausted, recovered, MCP defaults restored', flush=True)
@@ -143,11 +147,8 @@ def mixed_routes(binary, root):
             command.append('--unlimited-ast-visits')
         assert result == json.loads(subprocess.check_output(command, timeout=600))
         assert result['callers'] == expected[:depth], result
-        if result['coverage'] == 'partial':
-            assert not unlimited and result['status'] == 'incomplete' and 'AST visit budget' in result['reason'], result
-        else:
-            assert (result['status'], result['coverage'], result['unresolved_relationships']) == (
-                'complete', 'supported_subset', 0), result
+        assert (result['status'], result['coverage'], result['unresolved_relationships']) == (
+            'complete', 'supported_subset', 0), result
         return result
 
     with Stdio(binary, root) as server:
