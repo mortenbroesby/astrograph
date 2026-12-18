@@ -5,8 +5,37 @@ use std::io;
 // Fits an empty hit array together with both the partial-coverage and truncation notices.
 pub(super) const MIN_RESULT_BYTES: u32 = 320;
 
+// Compact JSON has already escaped control characters. Embedding it in
+// MCP text adds one backslash per quote or backslash in the serializer output.
+fn json_len(value: &Value, escaped: bool) -> usize {
+    struct Counter {
+        bytes: usize,
+        escaped: bool,
+    }
+    impl io::Write for Counter {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.bytes += bytes.len();
+            if self.escaped {
+                self.bytes += bytes.iter().filter(|&&b| matches!(b, b'"' | b'\\')).count();
+            }
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut counter = Counter { bytes: 0, escaped };
+    serde_json::to_writer(&mut counter, value).expect("JSON value is serializable");
+    counter.bytes
+}
+
+pub(crate) fn rendered_len(value: &Value, mcp: bool) -> usize {
+    const ENVELOPE: usize = r#"{"content":[{"type":"text","text":""}]}"#.len();
+    json_len(value, mcp) + if mcp { ENVELOPE } else { 0 }
+}
+
 pub(crate) fn fits(result: &Value, max_bytes: Option<u32>) -> bool {
-    max_bytes.is_none_or(|budget| result.to_string().len() <= budget as usize)
+    max_bytes.is_none_or(|budget| json_len(result, false) <= budget as usize)
 }
 
 #[derive(Clone, Copy)]
@@ -295,8 +324,8 @@ pub(super) fn continued_search_result(
             }
             (Format::Auto, Some(compact))
                 if saves_fifteen_percent(
-                    compact.to_string().len(),
-                    json_result.to_string().len(),
+                    json_len(&compact, false),
+                    json_len(&json_result, false),
                 ) =>
             {
                 compact
@@ -318,16 +347,7 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
 }
 
 pub(super) fn outline_row_bytes(row: &Value, mcp: bool) -> usize {
-    let json = row.to_string();
-    if mcp {
-        // Count row text inside the MCP string without its enclosing quotes.
-        serde_json::to_string(&json)
-            .expect("row text is serializable")
-            .len()
-            - 2
-    } else {
-        json.len()
-    }
+    json_len(row, mcp)
 }
 
 /// Bound whole rows, including the escaped MCP envelope. Never skip a large row
@@ -347,9 +367,8 @@ pub(super) fn outline_result(
         }
     };
     let mut value = serde_json::to_value(outline).expect("outline is serializable");
-    let full = render(&value);
-    if full.to_string().len() <= budget {
-        return full;
+    if rendered_len(&value, mcp) <= budget {
+        return render(&value);
     }
 
     let rows = std::mem::take(
@@ -362,7 +381,7 @@ pub(super) fn outline_result(
     }
     value["entries_omitted"] = json!(true);
     value["budget_truncated"] = json!(true);
-    let mut used = render(&value).to_string().len();
+    let mut used = rendered_len(&value, mcp);
     let mut prefix = Vec::new();
     for row in rows {
         used += outline_row_bytes(&row, mcp) + usize::from(!prefix.is_empty());
@@ -632,6 +651,22 @@ fn source_retry_range(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn counted_json_matches_wire_with_unicode_and_escapes() {
+        let value = serde_json::json!({"controls":(0..=31).map(char::from).collect::<String>(),"text":"é\n\"\\\t", "rows":[{"x":"β"}]});
+        for mcp in [false, true] {
+            let wire = if mcp {
+                serde_json::json!({"content":[{"type":"text","text":value.to_string()}]})
+            } else {
+                value.clone()
+            };
+            let exact = wire.to_string().len();
+            assert_eq!(super::rendered_len(&value, mcp), exact);
+            assert!(super::fits(&wire, Some(exact as u32)));
+            assert!(!super::fits(&wire, Some(exact as u32 - 1)));
+        }
+    }
 
     #[test]
     fn source_retry_uses_bounded_serialization_probes() {

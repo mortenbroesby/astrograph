@@ -10,6 +10,11 @@ use std::{
     time::Duration,
 };
 
+#[cfg(unix)]
+pub(crate) const NOFOLLOW_NONBLOCK: i32 = rustix::fs::OFlags::NOFOLLOW
+    .union(rustix::fs::OFlags::NONBLOCK)
+    .bits() as i32;
+
 pub(crate) fn enabled() -> bool {
     env::var_os("ASTROGRAPH_NO_CACHE").as_deref() != Some(std::ffi::OsStr::new("1"))
 }
@@ -113,7 +118,7 @@ fn writer_lock(dir: &Path, name: &str, wait: Duration) -> Option<fs::File> {
         // A FIFO can block open itself, before we get to the lock deadline.
         options
             .mode(0o600)
-            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+            .custom_flags(crate::index::NOFOLLOW_NONBLOCK);
     }
     let file = options.open(dir.join(name)).ok()?;
     if !file.metadata().ok()?.is_file() {
