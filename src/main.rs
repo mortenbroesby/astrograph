@@ -17,6 +17,8 @@ mod search;
 mod selection;
 mod semantic_references;
 mod source_range;
+#[cfg(test)]
+mod test_cache;
 mod walker;
 
 mod mcp;

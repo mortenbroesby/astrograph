@@ -479,75 +479,51 @@ mod tests {
 
     #[test]
     fn recreated_inventory_rejects_old_writers() {
-        const CHILD: &str = "ASTROGRAPH_TEST_RECREATED_INVENTORY";
-        let Some(home) = std::env::var_os(CHILD) else {
-            let dir =
-                std::env::temp_dir().join(format!("astrograph-recreated-{}", std::process::id()));
-            fs::create_dir(&dir).unwrap();
-            let result = std::process::Command::new(std::env::current_exe().unwrap())
-                .args([
-                    "--exact",
-                    "repository_inventory::tests::recreated_inventory_rejects_old_writers",
-                    "--nocapture",
-                ])
-                .env(CHILD, &dir)
-                .env("HOME", &dir)
-                .env("ASTROGRAPH_NO_CACHE", "0")
-                .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
-                .output()
+        crate::test_cache::isolated(|dir| {
+            let root = dir.join("checkout");
+            fs::create_dir(&root).unwrap();
+            let root = root.canonicalize().unwrap();
+            let captured = capture(&root).unwrap();
+            let prepare = || {
+                assert_eq!(
+                    crate::prepare_index::run(&root).unwrap()["inventory"],
+                    "recorded"
+                );
+                assert_eq!(reset(&root)["generation"], 1);
+                generation_for(&captured).unwrap()
+            };
+            let prior = prepare();
+            fs::remove_file(dir.join("cache/inventory-v1.sqlite3")).unwrap();
+            let current = prepare();
+            assert!(superseded(&captured, prior));
+            assert!(!superseded(&captured, current));
+            assert!(captured.publish(prior, || panic!("stale rename")).is_none());
+            assert!(captured.publish(current, || Some(())).is_some());
+            assert!(!record(
+                &captured,
+                Preparation {
+                    status: "complete",
+                    source_coverage: "complete",
+                    reused: 1,
+                    written: 0,
+                    unprepared: 0,
+                    generation: prior
+                }
+            ));
+            let receipt = crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+            assert!(receipt.is_object());
+            record_relationships(&captured, prior, &Value::Null);
+            assert_eq!(list(None)["roots"][0]["relationships"], receipt);
+            let db = index::update_inventory(&root).unwrap();
+            db.execute("UPDATE checkout_generations SET scope = X'00'", [])
                 .unwrap();
-            fs::remove_dir_all(&dir).unwrap();
+            assert!(superseded(&captured, current));
             assert!(
-                result.status.success(),
-                "{}",
-                String::from_utf8_lossy(&result.stderr)
+                captured
+                    .publish(current, || panic!("damaged scope"))
+                    .is_none()
             );
-            return;
-        };
-        let dir = Path::new(&home);
-        let root = dir.join("checkout");
-        fs::create_dir(&root).unwrap();
-        let root = root.canonicalize().unwrap();
-        let captured = capture(&root).unwrap();
-        let prepare = || {
-            assert_eq!(
-                crate::prepare_index::run(&root).unwrap()["inventory"],
-                "recorded"
-            );
-            assert_eq!(reset(&root)["generation"], 1);
-            generation_for(&captured).unwrap()
-        };
-        let prior = prepare();
-        fs::remove_file(dir.join("cache/inventory-v1.sqlite3")).unwrap();
-        let current = prepare();
-        assert!(superseded(&captured, prior));
-        assert!(!superseded(&captured, current));
-        assert!(captured.publish(prior, || panic!("stale rename")).is_none());
-        assert!(captured.publish(current, || Some(())).is_some());
-        assert!(!record(
-            &captured,
-            Preparation {
-                status: "complete",
-                source_coverage: "complete",
-                reused: 1,
-                written: 0,
-                unprepared: 0,
-                generation: prior
-            }
-        ));
-        let receipt = crate::prepare_index::run(&root).unwrap()["relationships"].clone();
-        assert!(receipt.is_object());
-        record_relationships(&captured, prior, &Value::Null);
-        assert_eq!(list(None)["roots"][0]["relationships"], receipt);
-        let db = index::update_inventory(&root).unwrap();
-        db.execute("UPDATE checkout_generations SET scope = X'00'", [])
-            .unwrap();
-        assert!(superseded(&captured, current));
-        assert!(
-            captured
-                .publish(current, || panic!("damaged scope"))
-                .is_none()
-        );
+        });
     }
 
     #[test]
