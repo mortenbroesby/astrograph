@@ -44,6 +44,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 libc = "0.2"
 
 [dev-dependencies]
+tempfile = { version = "=3.27.0", default-features = false }
 tree-sitter-go = "=0.25.0"
 proptest = { version = "1", default-features = false, features = ["std"] }
 criterion = { version = "0.8.2", default-features = false }

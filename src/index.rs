@@ -685,9 +685,8 @@ mod preparation_batch_tests {
 
     #[test]
     fn lexical_writer_excludes_another_writer_but_not_readers() {
-        const CHILD: &str = "ASTROGRAPH_TEST_LEXICAL_LOCK_CHILD";
-        if let Some(dir) = std::env::var_os(CHILD) {
-            let root = PathBuf::from(dir).join("root");
+        crate::test_cache::isolated(|dir| {
+            let root = dir.join("root");
             fs::create_dir(&root).unwrap();
             crate::prepare_index::run(&root).unwrap();
             let generation = crate::repository_inventory::generation_with_root(&root)
@@ -717,23 +716,7 @@ mod preparation_batch_tests {
                 assert!(Index::lexical(&root, true, generation).is_none());
                 assert!(Index::lexical(&root, false, generation).is_some());
             }
-            return;
-        }
-        let dir =
-            std::env::temp_dir().join(format!("astrograph-lexical-lock-{}", std::process::id()));
-        fs::create_dir(&dir).unwrap();
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .arg("--exact")
-            .arg("index::preparation_batch_tests::lexical_writer_excludes_another_writer_but_not_readers")
-            .env(CHILD, &dir).env("HOME", &dir).env("ASTROGRAPH_NO_CACHE", "0")
-            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache")).output().unwrap();
-        fs::remove_dir_all(&dir).unwrap();
-        assert!(
-            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
-            "{}\n{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        );
+        });
     }
 
     #[test]

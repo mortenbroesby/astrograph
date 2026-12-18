@@ -224,9 +224,8 @@ mod tests {
 
     #[test]
     fn reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail() {
-        const CHILD: &str = "ASTROGRAPH_TEST_PREPARATION_CHILD";
-        if let Some(dir) = std::env::var_os(CHILD) {
-            let root = std::path::PathBuf::from(dir).join("checkout");
+        crate::test_cache::isolated(|dir| {
+            let root = dir.join("checkout");
             std::fs::create_dir(&root).unwrap();
             let root = root.canonicalize().unwrap();
             let initial = run(&root).unwrap();
@@ -372,27 +371,7 @@ mod tests {
             assert_eq!(result["written"], 1);
             assert_eq!(result["unprepared"], 0);
             assert_eq!(result["inventory"], "unavailable");
-            return;
-        }
-        let dir = std::env::temp_dir().join(format!(
-            "astrograph-preparation-reset-{}",
-            std::process::id()
-        ));
-        std::fs::create_dir(&dir).unwrap();
-        let result = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "prepare_index::tests::reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail", "--nocapture"])
-            .env(CHILD, &dir)
-            .env("HOME", &dir)
-            .env("ASTROGRAPH_NO_CACHE", "0")
-            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
-            .output().unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
-        assert!(
-            result.status.success(),
-            "{}\n{}",
-            String::from_utf8_lossy(&result.stdout),
-            String::from_utf8_lossy(&result.stderr)
-        );
+        });
     }
 
     #[test]
@@ -433,10 +412,8 @@ mod tests {
 #[cfg(all(test, unix))]
 #[test]
 fn shared_reference_preparation() {
-    use std::{fs, process::Command};
-    const CHILD: &str = "ASTROGRAPH_TEST_RELATIONSHIPS";
-    if let Some(home) = std::env::var_os(CHILD) {
-        let home = Path::new(&home).canonicalize().unwrap();
+    use std::fs;
+    crate::test_cache::isolated(|home| {
         let a = home.join("a");
         let b = home.join("b");
         for root in [&a, &b] {
@@ -463,22 +440,5 @@ fn shared_reference_preparation() {
         assert_eq!(repository_inventory::reset(&b)["status"], "reset");
         assert_eq!(prepare(&b)["written"], 2);
         assert_eq!(prepare(&a)["reused"], 2);
-        return;
-    }
-    let dir = std::env::temp_dir().join(format!(
-        "astrograph-prepare-relationships-{}",
-        std::process::id()
-    ));
-    fs::create_dir(&dir).unwrap();
-    let status = Command::new(std::env::current_exe().unwrap())
-        .arg("prepare_index::shared_reference_preparation")
-        .arg("--exact")
-        .env(CHILD, &dir)
-        .env("HOME", &dir)
-        .env("ASTROGRAPH_NO_CACHE", "0")
-        .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
-        .status()
-        .unwrap();
-    fs::remove_dir_all(dir).unwrap();
-    assert!(status.success());
+    });
 }
