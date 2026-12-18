@@ -44,10 +44,9 @@ pub(crate) fn mark_compact_omission(value: &mut Value, budget: usize, mcp: bool)
         let original = value["next_step"].take();
         value["next_step"] = json!("search --include");
         if crate::response::rendered_len(value, mcp) > budget {
-            value
-                .as_object_mut()
-                .unwrap()
-                .remove("diagnostic_paths_omitted");
+            if let Some(fields) = value.as_object_mut() {
+                fields.remove("diagnostic_paths_omitted");
+            }
             value["next_step"] = original;
         }
     }
