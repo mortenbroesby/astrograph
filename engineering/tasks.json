@@ -820,5 +820,51 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-filtered-retry-parity",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Keep exact predecessor declaration checks while verifying the single new filtered-miss action for #921.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Zero-configuration indexing under #921",
+      "observed_gap": "The arm64 predecessor replay in #924 rejects the new retry on a complete filtered declaration miss even when source results and both adapters agree.",
+      "developer_benefit": "Offer a next search without losing the exact declaration migration proof.",
+      "priority": "P1 prerequisite for #924 on both native architectures."
+    },
+    "acceptance": [
+      {
+        "id": "parity",
+        "criterion": "In replay_registered_declaration_modes preserve exact CLI/MCP equality and predecessor comparisons including coverage, source, paths, coordinates, order and existing JS exception. Allow only an optional exact single search_code retry without include on a complete empty filtered declaration result, with unchanged mode and query and the precise reason from #924. Reject malformed, additional or misplaced actions. Do not edit runtime or workflows."
+      },
+      {
+        "id": "controls",
+        "criterion": "Exercise matching legacy and new results and negative controls for partial or nonempty results, changed arguments and changed source metadata. Retain the shifted-coordinate failure and require both hosted native architecture jobs."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "parity": "candidate",
+        "controls": "candidate"
+      },
+      "action": {
+        "step": "Check candidate diff, hosted Rust job running python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v FileOutlineTests as part of the full suite, and both Native declaration evidence job logs. Inspect the new test name and arm64 file-mode replay.",
+        "expected": "The installed checks and predecessor comparison pass. The focused test accepts the exact new action and a legacy response. The integrated #924 repeats both native jobs."
+      },
+      "counterexample": {
+        "step": "Inspect the named hosted FileOutlineTests regression and both native logs for the shifted candidate rejected by frozen outline equality.",
+        "expected": "Changed evidence and wrong retries remain detectable. Neither coverage nor metadata beyond the specified retry is normalized."
+      }
+    },
+    "specs": [
+      "engineering/backlog/921.md",
+      "openspec/changes/zero-config-retrieval/design.md"
+    ],
+    "write_roots": [
+      "tests/test_file_outline.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
