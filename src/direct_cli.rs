@@ -193,6 +193,12 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         root
     };
     let mut warmup = search::Warmup::default();
+    if !matches!(
+        command,
+        Retrieval::ListPrepared | Retrieval::ResetIndex | Retrieval::PrepareIndex
+    ) {
+        warmup.automatic = crate::prepare_index::Automatic::capture(&root);
+    }
     let value = match command {
         Retrieval::PrepareIndex => {
             if limit.is_some() || budget.is_some() {
@@ -242,7 +248,24 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 )
             }
             .map_err(|e| format!("search failed: {e}"))?;
-            response::direct_search_result(hits, budget)
+            let retry = response::filtered_complete_miss(&hits, include.is_some());
+            let mut result = response::direct_search_result(hits, budget);
+            if retry {
+                let mut args = serde_json::json!({"query":query, "mode":mode});
+                if let Some(limit) = limit {
+                    args["limit"] = limit.into();
+                }
+                if let Some(bytes) = budget {
+                    args["max_result_bytes"] = bytes.into();
+                }
+                result["continuations"] = serde_json::json!([crate::control_source::retry(&args)]);
+                if !response::fits(&result, budget)
+                    && let Some(fields) = result.as_object_mut()
+                {
+                    fields.remove("continuations");
+                }
+            }
+            result
         }
         Retrieval::Occurrences { path, symbol } => {
             let query = text(&symbol, "symbol")?;

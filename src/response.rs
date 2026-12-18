@@ -180,6 +180,7 @@ pub(super) fn direct_search_result(search: SearchResult, max_bytes: Option<u32>)
     })
 }
 
+#[cfg(test)]
 pub(super) fn search_result(
     search: SearchResult,
     max_bytes: Option<u32>,

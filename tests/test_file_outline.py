@@ -32,6 +32,24 @@ def endpoint(row, data, path, name, kind, parent, snippet):
         raise AssertionError((row, expected))
 
 
+def without_filtered_retry(value, tool, arguments):
+    """Remove only the newly permitted action, leaving all source evidence intact."""
+    if 'continuations' not in value:
+        return value
+    assert tool == 'search_code' and arguments.get('mode') == 'declarations' and 'include' in arguments, arguments
+    assert value.get('source_coverage') == 'complete' and value.get('hits') == [] and value.get('match_count') == 0, value
+    retry = dict(reason='No matches within the strict include glob; retry without that filter',
+                 call=dict(name='search_code', arguments=dict(query=arguments['query'], mode='declarations')))
+    assert value['continuations'] == [retry], value
+    evidence = dict(value)
+    del evidence['continuations']
+    return evidence
+
+
+def compare_declaration_predecessor(predecessor, value, tool, arguments):
+    assert predecessor == without_filtered_retry(value, tool, arguments), (predecessor, value)
+
+
 def replay_registered_declaration_modes(producer, candidate, root):
     """Compare native predecessor and candidate through the public adapters."""
     root = root.resolve()
@@ -122,8 +140,9 @@ def replay_registered_declaration_modes(producer, candidate, root):
                     actual = [tuple(row[key] for key in fields) for row in value['hits']]
                     assert actual == expected, (path, tool, expected, actual)
                     assert value['source_coverage'] == outline['source_coverage'], (path, tool, value)
+                    without_filtered_retry(value, tool, arguments)
                 else:
-                    assert predecessor == value, (path, tool, predecessor, value)
+                    compare_declaration_predecessor(predecessor, value, tool, arguments)
                 for row in value.get('hits', []):
                     start, end = row['start_byte'], row['end_byte']
                     assert row['path'] == path and source[start:end] == row['excerpt'].encode(), row
@@ -240,6 +259,40 @@ class FileOutlineTests(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         endpoint(wrong, data, path, name, rows[0]['kind'], rows[0]['parent'],
                                  data[rows[0]['start_byte']:rows[0]['end_byte']])
+
+    def test_filtered_retry_predecessor_parity(self):
+        arguments = dict(query='known', mode='declarations', include='empty.ts')
+        legacy = dict(hits=[], source_coverage='complete', match_count=0)
+        retry = dict(reason='No matches within the strict include glob; retry without that filter',
+                     call=dict(name='search_code', arguments=dict(query='known', mode='declarations')))
+        new = legacy | dict(continuations=[retry])
+        compare_declaration_predecessor(legacy, legacy, 'search_code', arguments)
+        compare_declaration_predecessor(legacy, new, 'search_code', arguments)
+        bad = [legacy | dict(source_coverage='partial', continuations=[retry]),
+               legacy | dict(hits=[dict(path='empty.ts')], continuations=[retry]),
+               legacy | dict(continuations=[retry, retry]),
+               legacy | dict(continuations=[retry | dict(reason='wrong')]),
+               legacy | dict(continuations=[retry | dict(call=dict(name='search_code', arguments=dict(query='other', mode='declarations')))]),
+               legacy | dict(continuations=[retry | dict(call=dict(name='search_code', arguments=dict(query='known', mode='occurrences')))]),
+               legacy | dict(continuations=[retry | dict(call=dict(name='search_code', arguments=arguments))]),
+               new | dict(match_count=1)]
+        for value in bad:
+            with self.subTest(value=value), self.assertRaises(AssertionError):
+                compare_declaration_predecessor(legacy, value, 'search_code', arguments)
+        for control in (dict(source_coverage='partial'), dict(hits=[dict(path='empty.ts')])):
+            with self.assertRaises(AssertionError):
+                compare_declaration_predecessor(legacy | control, new | control, 'search_code', arguments)
+        hit = dict(path='empty.ts', start_byte=4, end_byte=9, start_line=2,
+                   end_line=2, excerpt='known')
+        found = legacy | dict(hits=[hit], match_count=1)
+        compare_declaration_predecessor(found, found, 'search_code', arguments)
+        with self.assertRaises(AssertionError):
+            compare_declaration_predecessor(found, found | dict(hits=[hit | dict(start_byte=5)]),
+                                            'search_code', arguments)
+        with self.assertRaises(AssertionError):
+            compare_declaration_predecessor(legacy, new, 'find_declaration', arguments)
+        with self.assertRaises(AssertionError):
+            compare_declaration_predecessor(legacy, new, 'search_code', dict(query='known', mode='declarations'))
 
     def test_python_checked_projections_with_decorators_and_duplicate_owners(self):
         first = ('class Same:\n    field = 1\n    @decorate\n'

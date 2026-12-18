@@ -63,7 +63,7 @@ For terminal examples and command options, see the [CLI reference](docs/cli.md).
 | --- | --- |
 | <a id="try-refactor-discovery-locally"></a>Connect another client, build on Linux, or launch Codex per worktree | [Installation and client setup](docs/installation.md) |
 | <a id="search-and-source-verification"></a>Search by name, read exact source, or interpret partial results | [Retrieval guide](docs/retrieval.md) |
-| <a id="automatic-local-indexing"></a><a id="opt-in-to-local-indexing"></a>Locate, disable, or reset the local cache | [Local indexing](docs/local-index.md) |
+| <a id="automatic-local-indexing"></a><a id="opt-in-to-local-indexing"></a>Understand automatic indexing, refresh or reset the local cache | [Local indexing](docs/local-index.md) |
 | <a id="rust-development"></a>Build, test, or verify a release | [Rust development](docs/development.md) |
 | <a id="install-the-pinned-rust-build-with-homebrew-on-macos"></a>Reproduce the historical Homebrew install | [Pinned Homebrew build](docs/homebrew.md) |
 
