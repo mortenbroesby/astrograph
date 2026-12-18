@@ -1,4 +1,4 @@
-"""Opt-in release replay of the exact #735 checkout and relationship-heavy queries."""
+"""Opt-in release replay of the exact #735 checkout and a real visit cutoff."""
 import json
 from pathlib import Path
 import subprocess
@@ -33,6 +33,14 @@ def check_route(value, filename):
         span = hop[key]
         assert (span['path'], span['start_byte'], span['end_byte'], span['excerpt']) == (
             path, start, end, text), span
+
+
+def check_exhausted(value):
+    assert (value['status'], value['coverage']) == ('incomplete', 'partial'), value
+    assert '16 million AST visits' in ' '.join(value['limits']), value
+    assert value['stopped_at'] == 'callers' and '--include' in value['next_step'], value
+    check_route(value, LATE)
+    assert 'AST visit budget' in value['reason'], value
 
 
 def run(binary, root):
@@ -84,13 +92,13 @@ def run(binary, root):
         # Genuine relationship work requires binding and call verification.
         for path in noise:
             path.write_text(data + 'function local() {}\nfunction uses() { local(); }\n')
-        check_caller(cli(), LATE)
-        check_caller(mcp(), LATE)
+        check_exhausted(cli())
+        check_exhausted(mcp())
         check_caller(cli('--unlimited-ast-visits'), LATE, unlimited=True)
         check_caller(mcp(unlimited_ast_visits=True), LATE, unlimited=True)
-        check_caller(mcp(), LATE)
-        check_caller(mcp(unlimited_ast_visits=False), LATE)
-        print('CLI and MCP completed, explicit retry preserved, MCP defaults restored', flush=True)
+        check_exhausted(mcp())
+        check_exhausted(mcp(unlimited_ast_visits=False))
+        print('CLI and MCP exhausted, recovered, MCP defaults restored', flush=True)
 
         for i in range(399):
             (root / f'extra{i}.ts').write_text('export {};\n')
@@ -139,11 +147,8 @@ def mixed_routes(binary, root):
             command.append('--unlimited-ast-visits')
         assert result == json.loads(subprocess.check_output(command, timeout=600))
         assert result['callers'] == expected[:depth], result
-        if result['coverage'] == 'partial':
-            assert not unlimited and result['status'] == 'incomplete' and 'AST visit budget' in result['reason'], result
-        else:
-            assert (result['status'], result['coverage'], result['unresolved_relationships']) == (
-                'complete', 'supported_subset', 0), result
+        assert (result['status'], result['coverage'], result['unresolved_relationships']) == (
+            'complete', 'supported_subset', 0), result
         return result
 
     with Stdio(binary, root) as server:
