@@ -702,5 +702,186 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "isolate-cache-child-tests",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Make isolated cache tests fail when a child filter silently runs zero tests and share their fixture setup.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Rust 1.90 exits successfully on an unmatched --exact filter. Preparation and inventory tests accept status alone.",
+      "developer_benefit": "Trust cache isolation and recovery checks after renames.",
+      "priority": "Owner-approved maintenance following shared snapshot delivery."
+    },
+    "acceptance": [
+      {
+        "id": "proof",
+        "criterion": "Add a regression using real libtest children. Reject an unmatched exact name despite exit zero, reject a failing child and accept a completed matching child. Require explicit evidence from this invocation without depending on human output."
+      },
+      {
+        "id": "reuse",
+        "criterion": "Share test-only process setup across ordinary isolated snapshot, warmup, lexical lock, preparation and recreated inventory tests. Use tempfile as a dev dependency with parent-owned cleanup, isolated HOME and cache and useful failure diagnostics. Preserve assertions, process death and special recovery modes. Do not change runtime behavior."
+      },
+      {
+        "id": "checks",
+        "criterion": "Check dependency features, license, advisories and Rust 1.90 compatibility. Run locked Rust tests, formatting and all-target Clippy. Report measured diff and remaining exceptions."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "proof": "candidate",
+        "reuse": "candidate",
+        "checks": "candidate"
+      },
+      "action": {
+        "step": "Inspect scoped diff, dependency review and exact-head hosted rust job for cargo test --locked.",
+        "expected": "Child controls and original cache scenarios execute and pass without production edits."
+      },
+      "counterexample": {
+        "step": "Trace the wrong-name control through the same success check as migrated parents.",
+        "expected": "Accepting child status alone fails the regression even though libtest exits zero."
+      }
+    },
+    "specs": [
+      "engineering/backlog/229.md",
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/main.rs",
+      "src/test_cache.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs",
+      "src/search.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/repository_inventory.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "use-safe-snapshot-operations",
+    "status": "approved",
+    "depends_on": [
+      "isolate-cache-child-tests"
+    ],
+    "goal": "Replace handwritten unsafe Unix calls in cache ownership checks and authenticated snapshot operations with rustix and use getrandom for the private key.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Cache authentication manually manages raw descriptors, variadic libc calls and OS randomness.",
+      "developer_benefit": "Keep snapshot publication anchored to validated directories with less unsafe code to audit.",
+      "priority": "Owner-approved cache maintenance."
+    },
+    "acceptance": [
+      {
+        "id": "operations",
+        "criterion": "Use safe descriptor-relative operations and effective UID access. Preserve nonblocking, no-follow, close-on-exec, exclusive pending creation, locking, sync and rename behavior. Remove handwritten unsafe blocks from both implementation files."
+      },
+      {
+        "id": "key",
+        "criterion": "Keep private 32-byte keys compatible, including existing keys. Use fallible OS randomness. Preserve root and cache separation, mode, owner, file type and link checks, and live fallback on failure."
+      },
+      {
+        "id": "verification",
+        "criterion": "Review Unix features, maintenance, licenses, advisories, lockfile changes and Rust 1.90 compatibility. Cover a fixed existing key, unsafe paths and directory replacement. Run locked Rust checks and record the measured diff."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "operations": "candidate",
+        "key": "candidate",
+        "verification": "candidate"
+      },
+      "action": {
+        "step": "Review the pinned diff and dependency evidence. Check snapshot and cache tests in the hosted rust job at the candidate SHA.",
+        "expected": "Existing keys retain their bytes. New keys are private and reusable. Snapshot pin, recovery and invalidation tests pass."
+      },
+      "counterexample": {
+        "step": "Replace a cache directory after opening it and attempt publication with the original handle. Exercise a symlink or hard link as a key.",
+        "expected": "Publication stays in the original directory. Unsafe key access fails without altering the target."
+      }
+    },
+    "specs": [
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/index.rs",
+      "src/call_hierarchy/exclusions/shared/auth.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "use-owned-rust-test-fixtures",
+    "status": "approved",
+    "depends_on": [
+      "use-safe-snapshot-operations"
+    ],
+    "goal": "Replace remaining PID-based Rust test directories and SQLite paths with parent-owned tempfile fixtures.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Temporary names and cleanup are repeated across unit and integration tests. Early returns can leave stale paths for subsequent runs.",
+      "developer_benefit": "Keep concurrent tests independent and preserve deliberate filesystem failure and recovery cases.",
+      "priority": "Owner-approved cache maintenance."
+    },
+    "acceptance": [
+      {
+        "id": "ownership",
+        "criterion": "Migrate ordinary Rust fixtures in the reserved files to tempfile. Preserve private modes, canonical paths, explicit cleanup error checks and lifetimes through child exit. Keep intentional intermediate removals, exclusive creation tests and metadata probes."
+      },
+      {
+        "id": "coverage",
+        "criterion": "Change only tests and test helpers. Preserve assertions, process-death and reset protocols, and SQLite contention. Remove the bespoke search fixture guard. Record remaining exceptions and measured diff."
+      },
+      {
+        "id": "verification",
+        "criterion": "Run formatting, locked all-target Clippy and cargo test --locked under Rust 1.90. Check the cache and CLI integration targets and the unit tests."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "ownership": "candidate",
+        "coverage": "candidate",
+        "verification": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped test-only diff and hosted rust job at the candidate SHA, including unit, cache and CLI test results.",
+        "expected": "Original scenarios still execute with unique temporary roots and no runtime changes."
+      },
+      "counterexample": {
+        "step": "Trace inventory removal and stale writer recovery plus lexical process death through the migrated fixtures.",
+        "expected": "Deliberate removal still happens before the recovery assertion. The parent keeps the fixture alive through child exit."
+      }
+    },
+    "specs": [
+      "engineering/backlog/229.md"
+    ],
+    "write_roots": [
+      "rust/tests/cache.rs",
+      "rust/tests/cli.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/exclusions.rs",
+      "src/compiler_references.rs",
+      "src/control_source.rs",
+      "src/declarations.rs",
+      "src/index.rs",
+      "src/index/retention.rs",
+      "src/local_import.rs",
+      "src/module_importers.rs",
+      "src/repository_inventory.rs",
+      "src/search.rs",
+      "src/source_range.rs",
+      "src/walker.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
