@@ -85,6 +85,39 @@ class CallerTests(unittest.TestCase):
         return self.client.call(**dict(repo=str(self.root), symbol_id=symbol,
                                        direction='callers', depth=1, format='json') | overrides)
 
+    def test_hierarchy_live_edit_parity(self):
+        target = self.root / 'a.ts'
+        target.write_bytes(b'export function work() { return 7 }\r\n')
+        (self.root / 'b.ts').write_bytes(
+            b'import { work } from "./a"\r\nexport function run() { return work() }\r\n')
+
+        def cli(*args):
+            return json.loads(subprocess.check_output([BINARY, *args, '--root', self.root]))
+
+        symbol = 'a.ts::work#function'
+        caller, = consume(self.request(symbol))['callers']
+        self.assertEqual(caller['id'], 'b.ts::run#function')
+        site, = caller['call_sites']
+        self.assertEqual((site['path'], site['excerpt']), ('b.ts', 'work()'))
+        exact(site, self.root)
+
+        callee, = cli('direct-callees', caller['id'])['callees']
+        self.assertEqual(callee['call_site'], site)
+        destination = callee['destination']
+        self.assertEqual((destination['path'], destination['excerpt']),
+                         ('a.ts', 'function work() { return 7 }'))
+        exact(destination, self.root)
+        reference, = cli('find-references', 'a.ts', 'work')['references']
+        use = reference['site']
+        self.assertEqual((use['path'], use['start_byte'], use['excerpt']),
+                         ('b.ts', site['start_byte'], 'work'))
+        exact(use, self.root)
+
+        with target.open('ab') as stream:
+            stream.write(b'function outer() { function work() {} }\n')
+        self.assertEqual(self.request(symbol)['error']['message'],
+                         'selected function is absent or ambiguous')
+
     def test_repeated_workspace_export_evidence(self):
         fixture = (Path(__file__).resolve().parents[1] / 'openspec/changes/archive/'
                    '2026-12-07-verify-local-workspace-package-export/baseline.json')
