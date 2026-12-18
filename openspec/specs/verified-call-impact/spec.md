@@ -84,7 +84,7 @@ CLI and MCP SHALL verify direct and single explicit relative named re-export cal
 
 ### Requirement: Spend impact visits on relationship analysis
 
-Call impact SHALL retain the four million AST visit default and skip redundant relationship passes for syntax proven inert while retaining current-source validation and exact supported routes.
+Call impact SHALL use a default of 16 million AST visits per request and skip redundant relationship passes for syntax proven inert while retaining current-source validation and exact supported routes.
 
 #### Scenario: Inert files precede or follow a real caller
 
@@ -145,3 +145,23 @@ CLI and MCP SHALL distinguish a complete search with no supported caller from a 
 - **WHEN** later syntax analysis stops after a local caller is verified
 - **THEN** the result retains the exact current route with partial coverage when it fits
 - **AND** a response too small for that route conveys both unfinished analysis and output omission without clipping the route
+
+### Requirement: Return useful evidence on incomplete discovery
+
+Public JS/TS caller hierarchy, references and impact SHALL spend up to 16 million AST visits by default. When skipped sources, unresolved imports or scope limits prevent a complete answer, the result SHALL mark partial coverage, retain verified findings that fit, identify the gap and provide a next step. Under ordinary response budgets it SHALL identify known skipped and unresolved import files with bounded relative paths. Results SHALL remain within existing safety and response limits.
+
+#### Scenario: An oversized consumer becomes readable
+
+- **GIVEN** a selected TypeScript function, a verified caller and a second caller one byte above the source cap
+- **WHEN** an agent requests relationships and removes the extra byte in the same session
+- **THEN** the first response reports partial coverage and the skipped file while preserving the verified caller, and the next response includes both live callers
+
+#### Scenario: No supported callers
+
+- **WHEN** a supported target has no callers and all eligible sources were analyzed without unresolved imports
+- **THEN** the result distinguishes an empty supported search from an incomplete search
+
+#### Scenario: A valid request reaches the scope limit
+
+- **WHEN** discovery reaches the file or total source bound
+- **THEN** the tool returns a machine-readable partial answer with a relevant reason and a next step

@@ -11017,5 +11017,73 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "complete-typescript-caller-coverage",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Finish #891 public acceptance. Prefer a slower verified answer on valid JS/TS caller requests. Implement the pinned OpenSpec on CLI and MCP without a new option. Retain all security and independent resource bounds.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "P1 #891 practical TypeScript change impact",
+      "observed_gap": "The four million visit cutoff interrupts known routes. With a caller one byte over 512 KiB, hierarchy reports supported_subset and impact cannot identify the skipped file. References and hierarchy error on large scopes.",
+      "developer_benefit": "Agents get more verified results by default and can distinguish empty results from incomplete discovery across a monorepo.",
+      "priority": "Owner-requested completion of #891."
+    },
+    "acceptance": [
+      {
+        "id": "work",
+        "criterion": "Use a shared bounded 16 million AST visit default for public JS/TS reference, hierarchy and impact discovery. Keep unrelated operations, explicit unlimited impact behavior, hard file/source bounds, shared accounting, current-source revalidation, ambiguity and path safety. Update public limits and docs. Exercise the larger default and real exhaustion with a deterministic small injected budget or scaled fixture."
+      },
+      {
+        "id": "coverage",
+        "criterion": "Follow the pinned delta. Mark skipped and unresolved imports partial in hierarchy, references and impact. Include bounded, deterministic relative path evidence for skipped and unresolved import files where known and actionable guidance, without losing verified rows to verbose diagnostics. File-count and total-source limits on valid supported targets must yield machine-readable partial responses instead of scope errors. Keep invalid and ambiguous selections rejected and preserve minimum response bounds."
+      },
+      {
+        "id": "fixture",
+        "criterion": "Add hosted public regression tests for mixed workspace overloads, direct and forwarded calls, references, impact and path, live recovery, skipped and unresolved files, and empty complete vs partial results. Prove 512 KiB and one byte over, file count and source limits. Preserve #735 early and late caller controls and explicit retry checks, adapting expected completion for the new default. Run cargo test --locked and hosted verification."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "work": "candidate",
+        "coverage": "candidate",
+        "fixture": "candidate"
+      },
+      "action": {
+        "step": "Inspect the candidate and controller-matched verify and Rust job logs. Run hosted tests/test_caller_coverage.py through engineering/gate.py against the built binary and cargo test --locked for budget boundaries.",
+        "expected": "The unchanged public commands return exact current sites, report skips and recover on edit. Logs identify the new tests and existing caller, reference, impact and path checks passing."
+      },
+      "counterexample": {
+        "step": "Inspect test assertions and hosted results for removing the single extra byte from a skipped caller and for a missing import. Check the forced cutoff control and the empty complete control.",
+        "expected": "False complete coverage, stale evidence, a fabricated relationship or a missing verified caller fails the appropriate test. The separate large pressure replay belongs to merged verification."
+      }
+    },
+    "specs": [
+      "openspec/changes/complete-typescript-caller-coverage/specs/verified-call-impact/spec.md",
+      "openspec/changes/complete-typescript-caller-coverage/tasks.md",
+      "openspec/changes/complete-typescript-caller-coverage/design.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/results.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_impact.rs",
+      "src/verified_call_path.rs",
+      "src/semantic_references.rs",
+      "src/call_hierarchy/coverage.rs",
+      "tests/test_caller_coverage.py",
+      "tests/test_call_hierarchy.py",
+      "tests/test_semantic_references.py",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/call_impact_pressure.py",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 2400,
+    "merged_replay": {
+      "checklist": "openspec/changes/complete-typescript-caller-coverage/tasks.md",
+      "section": "merged-replay"
+    }
   }
 ]
