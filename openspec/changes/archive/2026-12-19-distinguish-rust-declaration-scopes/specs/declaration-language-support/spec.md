@@ -2,7 +2,7 @@
 
 ### Requirement: Discover Rust items and inherent methods
 
-For eligible Rust files the engine SHALL discover file-level functions, structs and enums, direct trait members, inherent and trait implementation methods, and named functions directly inside supported function and method bodies. Owners SHALL include simple local names with generic arguments. Results SHALL distinguish scope and position, including both trait and implementing type.
+For eligible Rust files the engine SHALL discover file-level functions, structs and enums, direct trait method signatures and default methods, inherent and trait implementation methods, and named functions directly inside supported function and method bodies. Owners SHALL include simple local names with generic arguments. Results SHALL distinguish scope and position, including both trait and implementing type.
 
 #### Scenario: Avoid unsupported ownership claims
 
