@@ -7,6 +7,7 @@
 (enum_declaration name: (identifier) @name) @definition.type
 (method_signature name: [(property_identifier) (private_property_identifier) (string)] @name) @definition.method_signature
 (abstract_method_signature name: [(property_identifier) (private_property_identifier) (string)] @name) @definition.abstract_method
+(public_field_definition name: (property_identifier) @name value: (_)) @definition.field
 
 ; The TypeScript grammar exposes a using statement as an assignment or sequence.
 (assignment_expression "using" left: (identifier) @name "=") @definition.using

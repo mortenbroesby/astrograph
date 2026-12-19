@@ -32,7 +32,9 @@ fn ambient(node: Node<'_>) -> Node<'_> {
         .unwrap_or(node)
 }
 
-fn callable(mut node: Node<'_>) -> bool {
+// Follow only wrappers that preserve the value. A descendant search would
+// also find callbacks passed to factories and functions inside object literals.
+fn callable_initializer(mut node: Node<'_>) -> bool {
     loop {
         let take_last = match node.kind() {
             "arrow_function" | "function_expression" | "generator_function" => return true,
@@ -556,15 +558,27 @@ fn outline<'tree>(
             if node
                 .parent()
                 .is_some_and(|parent| module_declaration(ambient(parent)))
-                && node.child_by_field_name("value").is_some_and(callable) =>
+                && node
+                    .child_by_field_name("value")
+                    .is_some_and(callable_initializer) =>
         {
             ("function", None, node.byte_range())
         }
         "using"
             if using_statement(node, source).is_some_and(module_declaration)
-                && node.child_by_field_name("right").is_some_and(callable) =>
+                && node
+                    .child_by_field_name("right")
+                    .is_some_and(callable_initializer) =>
         {
             ("function", None, found.name.start_byte()..node.end_byte())
+        }
+        "field"
+            if node
+                .child_by_field_name("value")
+                .is_some_and(callable_initializer) =>
+        {
+            let owner = method_owner(node, source)?;
+            ("method", Some(owner), method_start(node)..node.end_byte())
         }
         "method" | "method_signature" | "abstract_method" => {
             let owner = method_owner(node, source)?;
@@ -592,7 +606,7 @@ fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>> {
         "using" if using_statement(node, source).is_some() => {
             Some(found.name.start_byte()..node.end_byte())
         }
-        "method" | "method_signature" if found.name.kind() != "string" => {
+        "field" | "method" | "method_signature" if found.name.kind() != "string" => {
             let mut cursor = node.walk();
             let last_decorator = node.children_by_field_name("decorator", &mut cursor).last();
             let start = last_decorator
@@ -628,8 +642,17 @@ impl Owners {
     }
 }
 
-pub(super) fn candidate(found: &Match<'_, '_>, source: &str, owners: &mut Owners) -> Candidate {
+pub(super) fn candidate(
+    found: &Match<'_, '_>,
+    source: &str,
+    owners: &mut Owners,
+) -> Option<Candidate> {
     let outline = outline(found, source);
+    // Only direct callable fields on named module classes are declarations.
+    // Share that decision with exact lookup and discard data fields early.
+    if found.kind == "field" && outline.is_none() {
+        return None;
+    }
     let owner = outline
         .as_ref()
         .and_then(|(_, owner, _)| *owner)
@@ -642,7 +665,7 @@ pub(super) fn candidate(found: &Match<'_, '_>, source: &str, owners: &mut Owners
     let kind = match found.kind {
         "class" | "continued_class" => "class",
         "function" | "continued_function" | "signature" => "function",
-        "method" | "method_signature" | "abstract_method" => "method",
+        "method" | "method_signature" | "abstract_method" | "field" => "method",
         "type" => match found.node.kind() {
             "interface_declaration" => "interface",
             "type_alias_declaration" => "type_alias",
@@ -652,7 +675,7 @@ pub(super) fn candidate(found: &Match<'_, '_>, source: &str, owners: &mut Owners
         "using" | "binding" => "binding",
         _ => unreachable!("registered JS capture kind"),
     };
-    Candidate {
+    Some(Candidate {
         symbol: Symbol {
             name: found.name.byte_range(),
             span: found.node.byte_range(),
@@ -684,7 +707,7 @@ pub(super) fn candidate(found: &Match<'_, '_>, source: &str, owners: &mut Owners
                 parent: owner.and_then(|owner| owners.decoded(owner.byte_range(), source)),
             }
         }),
-    }
+    })
 }
 
 fn next_significant_sibling(node: Node<'_>) -> Option<Node<'_>> {

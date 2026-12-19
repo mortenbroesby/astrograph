@@ -333,12 +333,18 @@ JS/TS, C#, Python, Zig or Rust path. Rows contain `name`, `kind`, `parent` (synt
 current source. Outlines read fresh source on each call.
 
 The supported subset is top-level named functions and classes, function-valued
-JS/TS variable bindings, and direct named class methods (including constructors,
+JS/TS variable bindings, direct callable fields in named top-level JS/TS classes,
+and direct named class methods (including constructors,
 accessors and Python decorated methods) for JS/TS and Python. C# outlines
 include classes and direct methods, including nested classes. Zig and Rust use
 the declaration subsets linked above, with Rust visibility and function modifiers
 retained and leading docs and attributes excluded. JS/TS and Python
-exclude nested declarations, class fields and dynamic method keys. JS/TS export
+exclude nested declarations and dynamic method keys. A field such as
+`total = () => 42` appears as a method under its class. Only identifier keys
+with direct arrows or function expressions qualify. Parentheses and TypeScript
+wrappers such as `as` and `satisfies` preserve the initializer. Data fields,
+private or quoted fields and callbacks inside calls, objects or conditionals
+are excluded. JS/TS export
 prefixes and Python decorators are
 outside declaration byte spans. A range read returns complete lines and is
 subject to the existing 4096-byte excerpt limit.
