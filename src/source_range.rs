@@ -3,6 +3,8 @@ use globset::GlobMatcher;
 use serde_json::{Value, json};
 use std::path::Path;
 
+mod selection;
+
 /// A half-open byte range into the source snapshot that produced it.
 ///
 /// Keeping this type local avoids coupling source evidence to a parser crate;
@@ -45,27 +47,16 @@ pub(crate) fn read(
     let Some(source) = search::read_source(root, path) else {
         return unresolved("source unavailable");
     };
-    let mut lines = source.split_inclusive('\n');
-    let start: usize = lines.by_ref().take(first - 1).map(str::len).sum();
-    let mut end = start;
-    let rejected = |reason, next_line| {
-        let mut value = unresolved(reason);
-        // Only complete lines accepted from this snapshot form a retry. Keep
-        // source and handler evidence withheld until the caller requests it.
-        if next_line > first {
-            value["retry_range"] = json!({"start_line": first, "end_line": next_line - 1});
+    let (start, end) = match selection::select(&source, first, last, search::MAX_EXCERPT) {
+        Ok(range) => range,
+        Err((reason, retry)) => {
+            let mut value = unresolved(reason);
+            if let Some(end_line) = retry {
+                value["retry_range"] = json!({"start_line": first, "end_line": end_line});
+            }
+            return value;
         }
-        value
     };
-    for next_line in first..=last {
-        let Some(line) = lines.next() else {
-            return rejected("line range exceeds source", next_line);
-        };
-        end += line.len();
-        if end - start > search::MAX_EXCERPT {
-            return rejected("range exceeds source excerpt limit", next_line);
-        }
-    }
     let mut value = json!({
         "status": "current",
         "path": path,
