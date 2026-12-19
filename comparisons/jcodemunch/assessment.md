@@ -86,3 +86,30 @@ The jCodeMunch name search selected the overload implementation. Astrograph offe
 Add a dated entry only when a decision-relevant result changes. Include the journey, comparison ID, original case, exact Astrograph revision, expected user outcome, observed evidence, strongest contrary example and link to the test or benchmark. Label the outcome **met**, **partial**, **unmet** or **unassessed**. Record any owner decision separately as **adopt**, **adapt**, **design independently**, **defer** or **reject**, with a reason and a reopening condition.
 
 For relative cost or agent success use the [repository benchmark protocol](../../specs/implementation/benchmarks.md). The older [matched lookup study](../../benchmarks/jcodemunch-matched/) used a different comparator version. Do not combine its numbers with this snapshot.
+
+## Reopening definitions and callers
+
+19 December 2026 · Astrograph 2.5.0 built from [3c42a496](https://github.com/mortenbroesby/astrograph/commit/3c42a496) · jCodeMunch MCP 1.108.501, full public surface, local folder index without AI summaries. Use a fresh Git root and fresh index per variation. These are original examples for [agent navigation](../../openspec/changes/improve-agent-navigation/tasks.md).
+
+**Where does decode reject empty input?** Create CRLF files with the following lines. Put 60 copies of two spaces, `// é` and 72 lowercase x characters between the opening line and the check. Close each function on line 63.
+
+| Path | Opening | Line 62 |
+| --- | --- | --- |
+| long.ts | `function decode(s: string) {` | `  if (!s) throw Error();` |
+| long.rs | `fn decode(s: &str) {` | `  if s.is_empty() { panic!() }` |
+
+Astrograph CLI `find-declaration PATH decode` and MCP `find_declaration` resolved one match but omitted the hit, leaving no coordinates. Reducing the padding to one x per line restored both hits. A separate single-line TS function with the same check after a block comment containing 5,000 x characters also lost its hit. jCodeMunch file outline followed by verified symbol source exposed the rejecting branch in each case. This tests the initial handoff. A separate outline could still help recover a location.
+
+**Can I follow the caller back to save?** Save as `store.ts`.
+
+```ts
+function save() {}
+function store() {
+  const publish = () => { save(); };
+  return publish;
+}
+```
+
+Ask each MCP hierarchy for direct callers of save, then request direct callees of the returned caller ID unchanged. Both identified line 3. Astrograph rejected its own ID as absent or ambiguous even though named declaration lookup located publish. jCodeMunch returned save. Appending `function other() { const publish = () => {}; return publish; }` preserved the difference. This demonstrates a hierarchy handoff failure. Source reopening after an edit remains untested.
+
+As a separate owner control, declare Rust unit structs A and B on consecutive lines, then give each its own inherent impl with `fn publish(&self) {}` on lines 3 and 4. Astrograph exact lookup distinguished both parents and reported ambiguity. jCodeMunch outline distinguished both owners and verified source opened for each. This checks declaration identity only.
