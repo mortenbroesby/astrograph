@@ -1,0 +1,19 @@
+id: named-item
+language: Rust
+rule:
+  any:
+    - kind: function_item
+    - kind: function_signature_item
+    - kind: struct_item
+    - kind: enum_item
+    - kind: trait_item
+  has: {field: name, pattern: $NAME}
+---
+id: local-type
+language: Rust
+rule:
+  any:
+    - kind: type_identifier
+      pattern: $NAME
+    - kind: generic_type
+      has: {field: type, kind: type_identifier, pattern: $NAME}

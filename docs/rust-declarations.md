@@ -2,8 +2,13 @@
 
 Current source builds link `tree-sitter-rust` **0.24.2** into the production
 binary. Grammar loading is local and lazy; requests never fetch grammars or
-load code from a checkout. Rust uses the shared provider, bounded rule walker,
-checked spans, declaration cache and existing adapters used by [Zig](zig.md).
+load code from a checkout. Rust uses the shared provider, checked spans,
+declaration cache and adapters used by [Zig](zig.md). The Rust adapter passes
+the checked tree and an owned source buffer to ast-grep 0.51.4. It compiles
+[embedded rules](../src/declarations/registered/rust.yml) once and matches
+eligible nodes directly. This avoids reparsing and keeps lint suppression
+comments from hiding symbols. The extra copy and matching cost buy broader
+coverage. See [the comparison and replay](https://github.com/mortenbroesby/astrograph/issues/958).
 
 | Operation | CLI | MCP |
 | --- | --- | --- |
@@ -16,19 +21,24 @@ checked spans, declaration cache and existing adapters used by [Zig](zig.md).
 | Current line reads | `read-source sample.rs 1 4` | `read_source` |
 | Prepare declaration cache | `prepare-index` | Subsequent MCP searches reuse prepared records |
 
-Discovery covers file-level named functions, structs and enums, plus methods
-directly inside inherent impls for a simple type name such as `First` or
-`First<T>`. Generic parameters, arguments and where clauses are allowed. Each
-method carries the syntactic type name as owner; an impl opens a scope without
-creating a declaration. Multiple impls and same-name methods remain distinct by
-position and owner. No local definition or type resolution is inferred.
+Discovery covers file-level functions, structs and enums, trait method
+signatures and default methods, inherent and trait implementation methods,
+and named functions directly inside those function and method bodies.
+A trait or implementation opens a scope without adding an outline row.
+For example, searching for `mass` can return four declarations in file order
+with parents `Weight`, `Weight for Tray`, `Tray` and `pack`. The last is a
+function inside `pack`. Use the source position to distinguish repeated owners.
+
+Simple generic types are supported. Inherent implementations keep their base
+name (`Tray`), while a trait implementation retains the source text from the
+trait through the self type (`Weight<T> for Tray<T>`).
 
 Spans retain item visibility and modifiers. Leading documentation and attributes
 are excluded. Names, half-open byte ranges, one-based inclusive lines and source
 excerpts refer to original UTF-8 bytes, including CRLF. File extensions are
 case-insensitive for declaration operations, preserving lexical routing.
 
-Trait declarations and implementations, inline module contents, nested functions,
+Inline module contents, functions in expression blocks, qualified trait paths,
 complex self types (including qualified paths, references and tuples), and
 macro-generated items are excluded. Attributes are not evaluated, including
 `cfg`; this is syntax discovery, not semantic Rust resolution. Imports,
@@ -99,7 +109,7 @@ remain separate work.
 Rules and labels were written originally for Astrograph from the published node
 schema. No other product's extraction implementation or rule tables were used.
 
-## Local implementation checks
+## Historical checks for the original inherent-method implementation
 
 Checks used Rust 1.90.0 in the assigned worktree at base
 `5ec848e1bee73a205ab074765bd9ffbadf8130a5` with the uncommitted implementation.

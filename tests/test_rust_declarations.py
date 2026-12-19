@@ -48,6 +48,56 @@ class RustDeclarations(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         return json.loads(run.stdout)
 
+    def test_four_scoped_declarations(self):
+        lines = [
+            '// café 梨 🎛', 'struct Tray;', 'trait Weight { fn mass(&self) -> u8; }',
+            'impl Weight for Tray { fn mass(&self) -> u8 { 1 } }',
+            'impl Tray {', '    // ast-grep-ignore', '    pub fn mass(&self) -> u8 { 2 }', '}',
+            'fn pack() { fn mass() -> u8 { 3 } }',
+        ]
+        data = '\r\n'.join(lines).encode()
+        path = self.root / 'sample.rs'
+        path.write_bytes(data)
+        expected = [('Weight', 3, b'fn mass(&self) -> u8;'),
+                    ('Weight for Tray', 4, b'fn mass(&self) -> u8 { 1 }'),
+                    ('Tray', 7, b'pub fn mass(&self) -> u8 { 2 }'),
+                    ('pack', 9, b'fn mass() -> u8 { 3 }')]
+        self.env['ASTROGRAPH_NO_CACHE'] = '1'
+        result = self.cli('find-declaration', 'sample.rs', 'mass')
+        self.assertEqual(result['status'], 'ambiguous', result)
+        for hit, (parent, line, excerpt) in zip(result['hits'], expected, strict=True):
+            start = data.index(excerpt)
+            self.assertEqual((hit['parent'], hit['start_line'], hit['end_line'],
+                              hit['start_byte'], hit['end_byte'], hit['excerpt'].encode()),
+                             (parent, line, line, start, start + len(excerpt), excerpt))
+        self.env['ASTROGRAPH_NO_CACHE'] = '0'
+        self.assertEqual(self.cli('prepare-index')['written'], 1)
+        self.assertEqual(self.cli('prepare-index')['reused'], 1)
+        with Stdio(self.binary, self.root, self.env) as server:
+            args = dict(path='sample.rs', name='mass')
+            self.assertEqual(server.call('find_declaration', args), result)
+            selected = server.lookup('mass')
+            for row, (_, _, excerpt) in zip(selected, expected, strict=True):
+                self.assertEqual(server.read(row.handle).excerpt, excerpt)
+            stat = path.stat()
+            path.write_bytes('\r\n'.join(lines[:3] + lines[4:8] + [lines[3], lines[8]]).encode())
+            os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            for row in selected:
+                stale = server.call('read_selected', dict(handle=row.handle))
+                self.assertEqual(stale['status'], 'stale')
+                self.assertNotIn('excerpt', stale)
+            current = server.call('find_declaration', args)
+            self.assertEqual([hit['parent'] for hit in current['hits']],
+                             ['Weight', 'Tray', 'Weight for Tray', 'pack'])
+            for row, index in zip(server.lookup('mass'), [0, 2, 1, 3], strict=True):
+                self.assertEqual(server.read(row.handle).excerpt, expected[index][2])
+
+    def test_exhausted_walk_on_miss(self):
+        (self.root / 'sample.rs').write_bytes(b';\n' * 100_001)
+        result = self.cli('search', 'missing', '--mode', 'declarations')
+        self.assertEqual(result['source_coverage'], 'partial')
+        self.assertEqual(self.cli('prepare-index')['unprepared'], 1)
+
     def test_outline_and_exact_bytes(self):
         outline = self.cli('outline-file', 'sample.rs')
         self.assertEqual(outline['status'], 'resolved', outline)
@@ -56,15 +106,17 @@ class RustDeclarations(unittest.TestCase):
             ('launch', 'function', None), ('First', 'struct', None),
             ('render', 'method', 'First'), ('Second', 'struct', None),
             ('render', 'method', 'Second'), ('Choice', 'enum', None),
-            ('outer', 'function', None)])
+            ('outer', 'function', None), ('local', 'function', 'outer'),
+            ('render', 'method', 'Trait'), ('render', 'method', 'Trait for Second')])
         lines = SOURCE.splitlines(keepends=True)
         labelled_lines = [(1, 2), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (11, 12)]
-        for row, (first, last) in zip(rows, labelled_lines, strict=True):
+        for row, (first, last) in zip(rows[:7], labelled_lines, strict=True):
             snippet = b''.join(lines[first:last]).strip()
             start = SOURCE.index(snippet)
             self.assertEqual((row['start_byte'], row['end_byte']), (start, start + len(snippet)))
             self.assertEqual((row['start_line'], row['end_line']), (first + 1, last))
-        expected = [b'pub fn render(&self) -> u8 { 1 }', b'pub fn render(&self) -> u8 { 2 }']
+        expected = [b'pub fn render(&self) -> u8 { 1 }', b'pub fn render(&self) -> u8 { 2 }',
+                    b'fn render(&self) -> u8;', b'fn render(&self) -> u8 { 3 }']
         lookup = self.cli('find-declaration', 'sample.rs', 'render')
         self.assertEqual(lookup['status'], 'ambiguous')
         for row, snippet in zip(lookup['hits'], expected, strict=True):
@@ -73,7 +125,7 @@ class RustDeclarations(unittest.TestCase):
             self.assertEqual(row['excerpt'].encode(), snippet)
             self.assertEqual(row['start_line'], 1 + SOURCE[:start].count(b'\n'))
             self.assertEqual(row['end_line'], row['start_line'])
-        self.assertEqual([r['parent'] for r in lookup['hits']], ['First', 'Second'])
+        self.assertEqual([r['parent'] for r in lookup['hits']], ['First', 'Second', 'Trait', 'Trait for Second'])
         self.assertEqual(self.cli('outline-directory', '.')['entries'], rows)
         for mode, query in [('declarations', 'render'), ('symbols', 'rend')]:
             hits = self.cli('search', query, '--mode', mode)['hits']
@@ -102,7 +154,7 @@ class RustDeclarations(unittest.TestCase):
         cold_env = dict(self.env, ASTROGRAPH_CACHE_DIR=str(self.root.parent / 'cold-cache'))
         with Stdio(self.binary, self.root, cold_env) as server:
             cold = server.result('search_code', dict(query='render', mode='declarations'))['structuredContent']
-            self.assertEqual(len(cold['hits']), 2, cold)
+            self.assertEqual(len(cold['hits']), 4, cold)
             self.assertEqual(cold, scanned)
             self.assertEqual(server.result('search_code', dict(query='rend', mode='symbols'))['structuredContent'], ranked)
         # Cold search warms its cache asynchronously. Prepare an independent
@@ -118,7 +170,7 @@ class RustDeclarations(unittest.TestCase):
                              self.cli('outline-file', 'sample.rs'))
             self.assertEqual(server.result('search_code', dict(query='rend', mode='symbols'))['structuredContent'], ranked)
             selected = server.lookup('render')
-            self.assertEqual(len(selected), 2)
+            self.assertEqual(len(selected), 4)
             for row in selected:
                 self.assertEqual(server.read(row.handle).excerpt, SOURCE[row.start_byte:row.end_byte])
             edited = SOURCE.replace(b'{ 1 }', b'{ 9 }')
@@ -218,7 +270,7 @@ impl Symbol {
             value = self.cli('search', query, '--mode', mode, '--limit', '1')
             self.assertEqual(len(value['hits']), 1)
             self.assertEqual(value['hits'][0]['parent'], 'First')
-            self.assertEqual(value['match_count'], 2)
+            self.assertEqual(value['match_count'], 4)
             self.assertTrue(value['hits_omitted'])
 
         with Stdio(self.binary, self.root, self.env) as server:
@@ -226,7 +278,7 @@ impl Symbol {
             self.assertEqual((bounded['source_coverage'], bounded['entries_omitted']), ('partial', True))
             for mode, query in [('declarations', 'render'), ('symbols', 'rend')]:
                 value = server.result('search_code', dict(query=query, mode=mode, limit=1))['structuredContent']
-                self.assertEqual((value['match_count'], len(value['hits']), value['hits_omitted']), (2, 1, True))
+                self.assertEqual((value['match_count'], len(value['hits']), value['hits_omitted']), (4, 1, True))
                 self.assertEqual(value['hits'][0]['parent'], 'First')
             bounded = server.call('outline_file', dict(path='sample.rs', max_result_bytes=512))
             self.assertTrue(bounded['entries_omitted'])

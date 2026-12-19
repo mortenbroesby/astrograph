@@ -13,7 +13,7 @@ All rows support file and directory outlines, exact search and named-file lookup
 | Python | Functions, classes and methods, including decorated async methods. A function inside a method is outside the outline. | Changed symbols |
 | C# | Classes and direct methods including distinct overloads. A field does not become a method. | Prepared C# analysis has its own compiler evidence requirements |
 | Zig | File functions, direct file-level const bindings to structs, unions and enums, and their direct methods. Excludes test blocks and locals. | Declarations only |
-| Rust | File functions, structs, enums and methods in simple named inherent impls including generic types. Excludes trait impls, qualified owners, local functions and macro expansion. | Declarations only |
+| Rust | File functions, structs, enums, trait signatures and default methods, inherent and trait impl methods, and functions directly inside supported bodies. Simple generic owners are supported. Excludes qualified owners, inline modules, expression blocks and macro expansion. | Declarations only |
 
 Plain text search and line reads remain available independently. A shared spelling establishes no call, import or cross-language edge. A parse error, unavailable registration or exhausted walk can leave coverage incomplete. A filtered search with partial coverage cannot establish absence. Repair the input, narrow the request or use a scoped range for a large declaration. A complete miss may still offer an unfiltered retry. Go remains parked. Java is outside product scope.
 
