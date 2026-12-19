@@ -1038,5 +1038,67 @@
         ]
       }
     }
+  },
+  {
+    "id": "discover-rust-inline-modules",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Find supported Rust declarations inside inline modules without losing source identity.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Expand verified Rust declaration coverage under #458",
+      "observed_gap": "On c56afd3e the real walker test inside mod tests returns complete missing evidence.",
+      "developer_benefit": "Find a test by name and reopen the correct source after edits.",
+      "priority": "P1 owner-requested follow-up to #958 under #962."
+    },
+    "acceptance": [
+      {
+        "id": "matcher",
+        "criterion": "Use the existing checked Rust tree, trusted ast-grep rules and shared scope budgets for nested inline modules. Include changed inputs in cache identity. Preserve partial coverage on exhausted name misses. Exclude external module loading, macros, unsupported expressions and complex owners."
+      },
+      {
+        "id": "scopes",
+        "criterion": "Find applies_per_directory_ignore_rules in src/walker.rs with parent tests. Report immediate module owners for direct functions, structs and enums, retaining closer trait, implementation and local owners. Preserve order and exact spans. Update both Rust support guides."
+      },
+      {
+        "id": "adapters",
+        "criterion": "Exercise duplicate names across modules, Unicode CRLF bytes, CLI and persistent MCP outline, exact and ranked discovery, cold and prepared parity, reuse and stale refusal after same-size reordering in RustDeclarations. Preserve existing checks and locked Rust 1.90 builds."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "matcher": "candidate",
+        "scopes": "candidate",
+        "adapters": "candidate"
+      },
+      "action": {
+        "step": "Inspect the Rust matcher and checked projection. Check controller-matched engineering Rust job and native declaration job logs for locked Rust tests and the RustDeclarations suite loaded by FileOutlineTests.test_frozen_shared_declaration_projections. Inspect exact labelled source assertions.",
+        "expected": "Exact locations and immediate owners agree on both adapters with cold and prepared reads. Native checks pass."
+      },
+      "counterexample": {
+        "step": "Inspect module swap and stale refusal in the hosted RustDeclarations suite and bounded negative controls in Rust tests. Run ASTROGRAPH_NO_CACHE=1 target/debug/astrograph find-declaration src/walker.rs applies_per_directory_ignore_rules --root \"$PWD\" read-only against the submitted checkout and compare the labelled source.",
+        "expected": "The real test resolves under tests. Old selections cannot reopen a different body and unsupported declarations remain excluded."
+      }
+    },
+    "specs": [
+      "openspec/changes/discover-rust-inline-modules/proposal.md",
+      "openspec/changes/discover-rust-inline-modules/design.md",
+      "openspec/changes/discover-rust-inline-modules/specs/declaration-language-support/spec.md",
+      "openspec/changes/discover-rust-inline-modules/tasks.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/discover-rust-inline-modules/tasks.md",
+      "section": "integrated-replay"
+    },
+    "write_roots": [
+      "src/declarations/registered/rust.rs",
+      "src/declarations/registered/rust.yml",
+      "src/declarations/registered/tests.rs",
+      "tests/test_rust_declarations.py",
+      "docs/rust-declarations.md",
+      "docs/declaration-support.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
