@@ -1,0 +1,16 @@
+id: no-direct-args-next
+language: Rust
+severity: error
+message: Forward retrieval arguments to clap instead of consuming args directly.
+rule:
+  pattern: args.next()
+  inside:
+    kind: function_item
+    has:
+      kind: parameters
+      has:
+        pattern:
+          context: 'fn example(args: &[OsString]) {}'
+          selector: parameter
+    stopBy:
+      kind: function_item

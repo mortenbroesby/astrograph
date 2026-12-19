@@ -1,0 +1,25 @@
+id: no-direct-args-next
+valid:
+  - 'fn parse(args: &[OsString]) { Parser::try_parse_from(args); }'
+  - 'fn helper(mut args: impl Iterator<Item = String>) { args.next(); }'
+  - 'fn helper(mut args: Args) { fn parse(args: &[OsString]) {} args.next(); }'
+  - 'fn parse(args: &[OsString]) { other.next(); }'
+invalid:
+  - 'fn parse(args: &[OsString]) { let mut args = args.iter(); args.next(); }'
+  - |
+    fn helper(args: &[OsString]) {
+      let mut args = args.iter();
+      args
+        .next();
+    }
+---
+id: no-direct-dash-prefix
+valid:
+  - 'fn parse(args: &[OsString]) { Parser::try_parse_from(args); }'
+  - 'fn parse(args: &[OsString]) { value.starts_with("abc"); }'
+  - 'fn helper(args: &[String]) { value.starts_with("-"); }'
+  - 'fn parse(args: &[OsString]) { value.starts_with("x-"); }'
+  - 'fn parse(args: &[OsString]) { fn helper(value: &str) { value.starts_with("-"); } }'
+invalid:
+  - 'fn parse(args: &[OsString]) { value.starts_with("--"); }'
+  - "fn helper(args: &[OsString]) { value.starts_with('-'); }"

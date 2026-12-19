@@ -1,0 +1,19 @@
+id: no-direct-dash-prefix
+language: Rust
+severity: error
+message: Let clap parse retrieval flags instead of classifying dash prefixes.
+rule:
+  pattern: $VALUE.starts_with($PREFIX)
+  inside:
+    kind: function_item
+    has:
+      kind: parameters
+      has:
+        pattern:
+          context: 'fn example(args: &[OsString]) {}'
+          selector: parameter
+    stopBy:
+      kind: function_item
+constraints:
+  PREFIX:
+    regex: "^[\"']-"

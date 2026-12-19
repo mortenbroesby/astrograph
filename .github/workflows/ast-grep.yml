@@ -1,0 +1,19 @@
+name: Direct CLI parser guard
+on:
+  pull_request:
+    paths:
+      - 'src/direct_cli.rs'
+      - 'engineering/ast-grep/**'
+      - '.github/workflows/ast-grep.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Test rules and scan adapter
+        run: npm exec --yes --package=@ast-grep/cli@0.51.4 -- sh engineering/ast-grep/check.sh
