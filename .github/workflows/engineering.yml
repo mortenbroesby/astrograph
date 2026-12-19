@@ -215,3 +215,19 @@ jobs:
           if [[ -d openspec/changes/archive ]]; then
             engineering/openspec validate --archived --strict
           fi
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install pinned fuzz tools
+        run: |
+          rustup toolchain install nightly-2026-01-15 --profile minimal
+          cargo +nightly-2026-01-15 install cargo-fuzz --version 0.13.2 --locked
+      - name: Run seeded smoke and coordinate control
+        run: |
+          bash fuzz/smoke.sh
+          bash fuzz/negative.sh
