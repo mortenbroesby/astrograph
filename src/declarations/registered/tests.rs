@@ -576,7 +576,7 @@ class \u0043 { "quoted"() {} \u006d() {} }
     let mut actual = Vec::new();
     let mut owners = javascript::Owners::default();
     registration.captures(tree.root_node(), source, |found| {
-        let candidate = javascript::candidate(&found, source, &mut owners);
+        let candidate = javascript::candidate(&found, source, &mut owners).unwrap();
         actual.push((
             source[candidate.symbol.name.clone()].to_owned(),
             candidate.symbol.kind,

@@ -8,7 +8,7 @@ All rows support file and directory outlines, exact search and named-file lookup
 
 | Language | Declaration examples and limits | Other registered uses |
 | --- | --- | --- |
-| JavaScript, JSX | Functions, classes and methods. Preserve CommonJS, ESM, JSX and escaped names. | JS analysis and lexical parsing |
+| JavaScript, JSX | Functions, classes, methods and direct callable fields with identifier keys in named top-level classes. Data fields, computed keys and callbacks inside other expressions are excluded. Preserve CommonJS, ESM, JSX and escaped names. | JS analysis and lexical parsing |
 | TypeScript, TSX | As above with declaration-file and module modes. A searchable type alias may be absent from an outline. | JS-family analysis, lexical parsing and changed symbols |
 | Python | Functions, classes and methods, including decorated async methods. A function inside a method is outside the outline. | Changed symbols |
 | C# | Classes and direct methods including distinct overloads. A field does not become a method. | Prepared C# analysis has its own compiler evidence requirements |

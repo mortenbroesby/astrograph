@@ -262,7 +262,7 @@ pub(super) fn extract_observed(
     let mut owners = javascript::Owners::default();
     registration.captures(root, source, |found| {
         let candidate = match strategy {
-            Strategy::Javascript => Some(javascript::candidate(&found, source, &mut owners)),
+            Strategy::Javascript => javascript::candidate(&found, source, &mut owners),
             Strategy::Csharp => Some(csharp::candidate(&found)),
             Strategy::Python => python::candidate(&found),
             Strategy::Walk(_) | Strategy::Rust => unreachable!("walker handled above"),

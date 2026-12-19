@@ -697,6 +697,96 @@ class FileOutlineTests(unittest.TestCase):
                         row, = outline['entries']
                         endpoint(row, source, path, 'known', 'function', None, snippet)
 
+    def test_callable_class_fields(self):
+        source = ('// café 梨 🎛\r\n'
+                  'class Cart { total = () => 42; data = 1; factory = make(() => 1); '
+                  'object = { cb: () => 1 }; choice = yes ? () => 1 : () => 2; '
+                  '[dynamic] = () => 1; method() {} }\r\n'
+                  'class Other { total = (function* () { yield 7; }); regular = function () { return 1; }; }\r\n'
+                  'function outer() { class Nested { hidden = () => 1; } }\r\n').encode()
+        env = dict(os.environ, ASTROGRAPH_CACHE_DIR=str(self.left.parent / 'field-cache'), ASTROGRAPH_NO_CACHE='0')
+        with Stdio(self.binary, self.left, env) as server:
+            for mode in ('js', 'jsx', 'ts', 'tsx'):
+                with self.subTest(mode=mode):
+                    path = f'cart.{mode}'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual([row['name'] for row in outline['entries']],
+                                     ['Cart', 'total', 'method', 'Other', 'total', 'regular', 'outer'])
+                    rows = [row for row in outline['entries'] if row['name'] == 'total']
+                    self.assertEqual(len(rows), 2)
+                    endpoint(rows[0], source, path, 'total', 'method', 'Cart', b'total = () => 42')
+                    endpoint(rows[1], source, path, 'total', 'method', 'Other', b'total = (function* () { yield 7; })')
+                    regular, = [row for row in outline['entries'] if row['name'] == 'regular']
+                    endpoint(regular, source, path, 'regular', 'method', 'Other', b'regular = function () { return 1; }')
+                    result = server.call('find_declaration', dict(path=path, name='total'))
+                    cli = json.loads(subprocess.check_output([self.binary, 'find-declaration', path, 'total', '--root', self.left], env=env))
+                    self.assertEqual(result, cli)
+                    self.assertEqual(result['match_count'], 2)
+                    self.assertEqual([hit['excerpt'] for hit in result['hits']],
+                                     ['total = () => 42', 'total = (function* () { yield 7; })'])
+                    for name in ('data', 'factory', 'object', 'choice', 'dynamic', 'hidden'):
+                        self.assertEqual(server.call('find_declaration', dict(path=path, name=name))['match_count'], 0)
+                    for search_mode, query in (('declarations', 'total'), ('symbols', 'tota')):
+                        args = dict(query=query, mode=search_mode, include=path)
+                        self.check_field_search(server, env, args)
+                    selections = server.call('search_code', dict(query='total', mode='selections', include=path))
+                    self.assertEqual(len(selections), 2)
+                    for selection, row in zip(selections, rows, strict=True):
+                        self.assertEqual(server.read(selection['handle']).excerpt,
+                                         source[row['start_byte']:row['end_byte']])
+                    (self.left / path).write_bytes(source.replace(b'42', b'43'))
+                    for selection in selections:
+                        stale = server.call('read_selected', dict(handle=selection['handle']))
+                        self.assertEqual(stale['status'], 'stale')
+                        self.assertNotIn('excerpt', stale)
+
+    def check_field_search(self, server, env, args):
+        path, mode = args['include'], args['mode']
+        command = [self.binary, 'search', args['query'], '--mode', mode,
+                   '--include', path, '--root', self.left]
+        scanned = json.loads(subprocess.check_output(command, env=dict(env, ASTROGRAPH_NO_CACHE='1')))
+        self.assertEqual(scanned['match_count'], 2)
+        # Isolate the filtered cold read from both MCP and explicit preparation.
+        for stage, stats in [('cold', b'parsed=1 reused=0'), ('prepared', b'parsed=0 reused=1')]:
+            cache = self.left.parent / f'{path}-{mode}-{stage}'
+            run_env = dict(env, ASTROGRAPH_CACHE_DIR=str(cache), ASTROGRAPH_INDEX_STATS='1')
+            self.assertFalse(cache.exists())
+            if stage == 'prepared':
+                subprocess.run([self.binary, 'prepare-index', '--root', self.left],
+                               env=run_env, check=True, capture_output=True, timeout=30)
+            result = subprocess.run(command, env=run_env, check=True, capture_output=True, timeout=15)
+            self.assertIn(stats, result.stderr)
+            self.assertEqual(json.loads(result.stdout), scanned)
+        self.assertEqual(scanned, server.result('search_code', args)['structuredContent'])
+
+    def test_typed_callable_field_wrappers(self):
+        for mode in ('jsx', 'tsx'):
+            path = f'view.{mode}'
+            data = (b'class View { renderRow = () => <button onClick={() => 1} />; '
+                    b'element = <button onClick={() => 2} />; }')
+            (self.left / path).write_bytes(data)
+            owner, handler = self.cli(path)['entries']
+            self.assertEqual(owner['name'], 'View')
+            endpoint(handler, data, path, 'renderRow', 'method', 'View',
+                     b'renderRow = () => <button onClick={() => 1} />')
+        for mode in ('ts', 'tsx'):
+            with self.subTest(mode=mode):
+                path = f'wrapped.{mode}'
+                source = ('// café 🎛\r\nclass Wrapped {\r\n'
+                          '  total = ((() => 1) as () => number) satisfies () => number;\r\n'
+                          '  build = (function<T>(value: T) { return value; })<number>;\r\n'
+                          '}\r\n').encode()
+                (self.left / path).write_bytes(source)
+                rows = self.cli(path)['entries']
+                fields = [row for row in rows if row['kind'] == 'method']
+                self.assertEqual(len(fields), 2)
+                endpoint(fields[0], source, path, 'total', 'method', 'Wrapped',
+                         b'total = ((() => 1) as () => number) satisfies () => number')
+                endpoint(fields[1], source, path, 'build', 'method', 'Wrapped',
+                         b'build = (function<T>(value: T) { return value; })<number>')
+
     def test_instantiated_callable_bindings_keep_outline_spans(self):
         callable_bindings = (
             ('identity', b'identity = (function<T>(value: T) { return value; })<number>'),
@@ -851,6 +941,9 @@ class FileOutlineTests(unittest.TestCase):
         self.assertGreater(result.testsRun, 0)
         self.assertFalse(result.skipped, result.skipped)
         print('PASS Rust CLI/MCP ownership, bytes, preparation, stale edit, pinned method, and negative controls')
+        self.test_callable_class_fields()
+        self.test_typed_callable_field_wrappers()
+        print('PASS JS/JSX/TS/TSX callable fields, wrappers, exclusions, preparation and stale reads')
 
 
     def test_outline_then_exact_source_and_live_ownership(self):
@@ -917,7 +1010,8 @@ class FileOutlineTests(unittest.TestCase):
                   ('assigned', 'function', None, assigned), ('Alpha', 'class', None, cls),
                   ('same', 'method', 'Alpha', method), ('#same', 'method', 'Alpha', private),
                   ('quoted', 'method', 'Alpha', quoted), ('value', 'method', 'Alpha', getter),
-                  ('constructor', 'method', 'Alpha', constructor)]
+                  ('constructor', 'method', 'Alpha', constructor),
+                  ('field', 'method', 'Alpha', b'field = () => 1')]
         with Stdio(self.binary, self.left) as server:
             extensions = ('js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts', 'TsX', 'CTS')
             for index, ext in enumerate(extensions):

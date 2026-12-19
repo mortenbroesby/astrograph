@@ -86,6 +86,7 @@ const fn frontend(
                 "binding",
                 "class",
                 "function",
+                "field",
                 "method",
                 "abstract_method",
                 "continued_class",
@@ -96,7 +97,7 @@ const fn frontend(
                 "using",
             ]
         } else {
-            &["binding", "class", "function", "method"]
+            &["binding", "class", "field", "function", "method"]
         },
         operations: if typed {
             &[Declarations, Javascript, Lexical, ChangedSymbols]
@@ -109,7 +110,10 @@ const fn frontend(
                 include_str!("registered/typescript.scm"),
             ]
         } else {
-            &[include_str!("registered/javascript.scm")]
+            &[
+                include_str!("registered/javascript.scm"),
+                include_str!("registered/javascript_fields.scm"),
+            ]
         },
         strategy: Strategy::Javascript,
         nodes: &[],
