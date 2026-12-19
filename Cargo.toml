@@ -25,6 +25,10 @@ clap = { version = "=4.6.10", default-features = false, features = ["std", "deri
 tree-sitter = "=0.27.2"
 tree-sitter-zig = "=1.1.2"
 tree-sitter-rust = "=0.24.2"
+# Trusted Rust declaration rules reuse the tree above. Do not link other grammars.
+ast-grep-core = "=0.51.4"
+ast-grep-config = { version = "=0.51.4", default-features = false }
+ast-grep-language = { version = "=0.51.4", default-features = false, features = ["tree-sitter-rust"] }
 tree-sitter-python = "=0.25.0"
 tree-sitter-c-sharp = "=0.23.5"
 tree-sitter-javascript = { version = "=0.25.0", path = "src/declarations/registered/grammars/javascript" }

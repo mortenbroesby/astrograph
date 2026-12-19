@@ -25,7 +25,12 @@ pub(super) mod zig;
 pub(super) struct Registration {
     language: Language,
     query: Query,
-    traversal: Option<super::engine::Rules>,
+    traversal: Option<Traversal>,
+}
+
+enum Traversal {
+    Zig(super::engine::Rules),
+    Rust(Box<rust::Rules>),
 }
 
 struct Match<'tree, 'query> {
@@ -102,9 +107,12 @@ impl Registration {
             return Err(Cause::InvalidRules);
         }
         let traversal = match definition.strategy {
-            Strategy::Walk(rules) => {
-                Some(super::engine::Rules::compile(&language, rules).ok_or(Cause::InvalidRules)?)
-            }
+            Strategy::Rust => Some(Traversal::Rust(Box::new(
+                rust::Rules::compile().ok_or(Cause::InvalidRules)?,
+            ))),
+            Strategy::Walk(rules) => Some(Traversal::Zig(
+                super::engine::Rules::compile(&language, rules).ok_or(Cause::InvalidRules)?,
+            )),
             _ => None,
         };
         let mut registration = Self::new(language, &definition.queries.join("\n"))?;
@@ -179,7 +187,7 @@ fn parse_checked(
 ) -> Option<Tree> {
     match super::catalogue::definition(syntax).strategy {
         Strategy::Javascript => javascript::parse_checked(registration, source, syntax, comments),
-        Strategy::Python | Strategy::Csharp | Strategy::Walk(_) => {
+        Strategy::Python | Strategy::Csharp | Strategy::Walk(_) | Strategy::Rust => {
             registration.parse_strict(source)
         }
     }
@@ -231,7 +239,10 @@ pub(super) fn extract_observed(
     if let Some(rules) = &registration.traversal {
         // Even a raw-name miss must observe walk exhaustion. Otherwise cold
         // searches claim complete absence while prepared searches report partial.
-        let symbols = rules.walk(root, source)?;
+        let symbols = match rules {
+            Traversal::Zig(rules) => rules.walk(root)?,
+            Traversal::Rust(rules) => rules.walk(tree, source)?,
+        };
         let mut records = Vec::new();
         for symbol in symbols {
             let record = Candidate::shared(symbol).checked(source)?;
@@ -254,7 +265,7 @@ pub(super) fn extract_observed(
             Strategy::Javascript => Some(javascript::candidate(&found, source, &mut owners)),
             Strategy::Csharp => Some(csharp::candidate(&found)),
             Strategy::Python => python::candidate(&found),
-            Strategy::Walk(_) => unreachable!("walker handled above"),
+            Strategy::Walk(_) | Strategy::Rust => unreachable!("walker handled above"),
         };
         if let Some(candidate) = candidate {
             if let Some(record) = candidate.checked(source) {

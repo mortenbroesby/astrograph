@@ -186,7 +186,7 @@ fn shared_walker_can_select_python_scopes_without_language_branches() {
     let registration = registration(Dialect::python()).unwrap();
     let rules = Rules::compile(&registration.language, RULES).unwrap();
     let tree = registration.parse(source).unwrap();
-    let symbols = rules.walk(tree.root_node(), source).unwrap();
+    let symbols = rules.walk(tree.root_node()).unwrap();
     let actual = symbols
         .iter()
         .map(|symbol| {
@@ -292,7 +292,7 @@ extern fn external() void;
 }
 
 #[test]
-fn rust_inherent_scopes_preserve_items_and_exclude_complex_owners() {
+fn rust_scopes_preserve_items_and_exclude_complex_owners() {
     let source = r#"// café 梨 🎛
 /// excluded documentation
 #[cfg(any())]
@@ -310,7 +310,7 @@ impl Trait for First<u8> { fn render(&self) -> u8 { 3 } }
 impl<T> crate::First<T> { fn qualified() {} }
 impl &First<u8> { fn referenced() {} }
 impl (First<u8>,) { fn tupled() {} }
-trait Trait { fn excluded(); }
+trait Trait { fn required(); }
 mod hidden { fn nested() {} struct Hidden; }
 macro_rules! make { () => { fn generated() {} }; }
 make!();
@@ -336,6 +336,7 @@ make!();
             None,
             "pub async unsafe fn launch() { fn local() {} }",
         ),
+        ("local", "function", Some("launch"), "fn local() {}"),
         ("First", "struct", None, "pub struct First<T>(T);"),
         ("Choice", "enum", None, "enum Choice { Yes }"),
         (
@@ -350,6 +351,13 @@ make!();
             Some("First"),
             "fn render(&self) -> u8 { 2 }",
         ),
+        (
+            "render",
+            "method",
+            Some("Trait for First<u8>"),
+            "fn render(&self) -> u8 { 3 }",
+        ),
+        ("required", "method", Some("Trait"), "fn required();"),
     ];
     assert_eq!(records.len(), labels.len());
     assert_eq!(outline.len(), labels.len());
@@ -369,6 +377,35 @@ make!();
         );
     }
     assert!(extract("fn broken( {", syntax, true).is_none());
+}
+
+#[test]
+fn rust_scopes_only_open_direct_supported_bodies() {
+    let source = r#"
+trait Measure<T> {
+    fn defaulted(&self) { fn local() { fn deep() {} } if true { fn hidden() {} } }
+}
+impl<T> Measure<T> for Tray<T> { fn defaulted(&self) {} }
+impl crate::Measure for Tray { fn qualified_trait() {} }
+impl Measure for crate::Tray { fn qualified_self() {} }
+impl Measure for &Tray { fn reference() {} }
+"#;
+    let records = extract(source, Dialect::rust(), true).unwrap();
+    let actual = records
+        .into_iter()
+        .map(|record| (&source[record.name], &source[record.parent.unwrap()]))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        actual,
+        [
+            ("defaulted", "Measure"),
+            ("local", "defaulted"),
+            ("deep", "local"),
+            ("defaulted", "Measure<T> for Tray<T>"),
+        ]
+    );
+    let deep = "fn nested() {".repeat(130) + &"}".repeat(130);
+    assert!(extract(&deep, Dialect::rust(), false).is_none());
 }
 
 #[test]

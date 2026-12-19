@@ -22,6 +22,7 @@ pub(super) enum Strategy {
     Javascript,
     Python,
     Csharp,
+    Rust,
     Walk(&'static [Rule]),
 }
 
@@ -231,11 +232,20 @@ pub(super) static DEFINITIONS: [Definition; 8] = [
         operations: &[Declarations],
         language: || tree_sitter_rust::LANGUAGE.into(),
         queries: &[include_str!("registered/rust.scm")],
-        strategy: Strategy::Walk(registered::rust::RULES),
-        nodes: &["generic_type", "type_identifier", "declaration_list"],
+        strategy: Strategy::Rust,
+        nodes: &[
+            "generic_type",
+            "type_identifier",
+            "declaration_list",
+            "function_signature_item",
+            "trait_item",
+            "block",
+        ],
         fields: &["trait", "type", "body", "name"],
         inputs: &[
             include_str!("registered/rust.rs"),
+            include_str!("registered/rust.yml"),
+            "ast-grep-core/config/language=0.51.4",
             tree_sitter_rust::NODE_TYPES,
             "tree-sitter-rust=0.24.2;sha256=439e577dbe07423ec2582ac62c7531120dbfccfa6e5f92406f93dd271a120e45",
         ],
